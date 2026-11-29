@@ -103,7 +103,7 @@ ul.clean.no li::before{background:#e7c9c9}
 .adgrid{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
 .phone{background:#fff;border:1px solid #dfe7ea;border-radius:16px;overflow:hidden;font-family:Arial,'Polin',sans-serif;font-size:14px;color:#111;box-shadow:0 12px 34px -20px rgba(1,30,40,.5)}
 .ph-top{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.ph-av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sky);display:grid;place-items:center;font:700 13px 'Polin'}
+.ph-av{width:34px;height:34px;border-radius:50%;background:#DFE5E7;display:grid;place-items:end center;overflow:hidden;flex:none}.ph-av svg{width:100%;height:100%;display:block}
 .ph-top b{display:block;font-size:14px}.ph-top small{color:#777;font-size:12px}
 .ph-text{padding:0 12px 10px;white-space:pre-line;line-height:1.5;max-height:7.6em;overflow:hidden;position:relative;cursor:pointer}
 .ph-text.open{max-height:none}
@@ -505,7 +505,7 @@ function render(){
     <div class="adhead"><h3>${a.title}</h3></div>
     <div class="adgrid">
       <div class="phone">
-        <div class="ph-top"><span class="ph-av">נ״ש</span><div><b>${PAGE}</b><small>ממומן</small></div></div>
+        <div class="ph-top"><span class="ph-av" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="17" cy="13" r="6.2" fill="#fff"/><path d="M5 34c0-7.2 5.4-11.6 12-11.6S29 26.8 29 34z" fill="#fff"/></svg></span><div><b>${PAGE}</b><small>ממומן</small></div></div>
         <div class="ph-text" onclick="this.classList.toggle('open')">${esc(a.primary)}</div>
         <div class="ph-media ${a.kind==='feed'?'feed':''}" data-src="${a.media}" data-kind="${a.kind}"><span class="ph-ph">${a.placeholder}</span></div>
         <div class="ph-bar"><div><small>טופס מיידי</small><b>${esc(a.headline)}</b><small>${esc(a.desc)}</small></div><span class="ph-btn">${a.button}</span></div>
