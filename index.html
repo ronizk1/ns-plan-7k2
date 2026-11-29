@@ -136,6 +136,20 @@ ul.clean.no li::before{background:#e7c9c9}
 .send .bar span{color:var(--sky2);font-size:15px}
 .send button{appearance:none;border:0;background:#25D366;color:#04210f;font:800 17px 'Polin';padding:12px 22px;border-radius:12px;cursor:pointer}
 .send button:disabled{opacity:.45;cursor:not-allowed}
+.send .bar span.err{color:#ffb4a8;font-weight:700}
+.howto{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px 20px;margin:0 0 26px}
+.howto h3{margin:0 0 4px;font:800 20px 'Polin'}
+.howto p{margin:0 0 12px;color:var(--muted)}
+.howto ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;counter-reset:h}
+.howto li{counter-increment:h;background:var(--paper);border-radius:12px;padding:12px;font-weight:700;display:flex;gap:10px;align-items:center}
+.howto li::before{content:counter(h);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 14px 'Polin'}
+@media(max-width:640px){.howto ol{grid-template-columns:1fr}}
+.adhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.st{font:700 13px 'Polin';padding:5px 12px;border-radius:99px;background:#FFF1D6;color:var(--warn);white-space:nowrap}
+.st.ok{background:#DDF3E8;color:var(--ok)}.st.fix{background:var(--ink);color:#fff}
+.adblock.missing .approve{outline:3px solid #d93a2b;outline-offset:8px;border-radius:12px}
+.adblock .need{display:none;color:#d93a2b;font-weight:700;margin-top:8px}
+.adblock.missing .need{display:block}
 
 
 /* launch progress */
@@ -439,6 +453,15 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}
       </div>
     </div>
   </div>
+  <div class="wrap"><div class="howto">
+    <h3>מה צריך לעשות כאן</h3>
+    <p>בלי האישור שלך הקמפיין לא יכול לעלות לאוויר. זה לוקח כמה דקות:</p>
+    <ol>
+      <li>לצפות בכל אחת מ-3 המודעות</li>
+      <li>לסמן בכל מודעה "מאשר" או "רוצה לשנות"</li>
+      <li>ללחוץ על הכפתור הירוק "שליחה לרוני"</li>
+    </ol>
+  </div></div>
   <div class="wrap" id="adlist"></div>
   <div class="send"><div class="wrap"><div class="bar">
     <span id="sendmsg">סמן אישור או תיקון לכל מודעה</span>
@@ -502,7 +525,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 function render(){
   document.getElementById('adlist').innerHTML = ADS.map(a => `
   <article class="adblock" id="ad-${a.id}">
-    <div class="adhead"><h3>${a.title}</h3></div>
+    <div class="adhead"><h3>${a.title}</h3><span class="st" id="st-${a.id}"></span></div>
     <div class="adgrid">
       <div class="phone">
         <div class="ph-top"><span class="ph-av" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="17" cy="13" r="6.2" fill="#fff"/><path d="M5 34c0-7.2 5.4-11.6 12-11.6S29 26.8 29 34z" fill="#fff"/></svg></span><div><b>${PAGE}</b><small>ממומן</small></div></div>
@@ -526,6 +549,7 @@ function render(){
         <button class="fix" data-id="${a.id}" data-v="fix" aria-pressed="${state[a.id]?.v==='fix'}">רוצה לשנות</button>
       </div>
       <textarea data-id="${a.id}" placeholder="מה לשנות? אפשר גם לכתוב הערה על מודעה שאישרת">${esc(state[a.id]?.note||'')}</textarea>
+      <div class="need" id="nd-${a.id}"></div>
       <div class="saved" id="sv-${a.id}"></div>
     </div>
   </article>`).join('');
@@ -543,23 +567,40 @@ function render(){
   update();
 }
 
+function problem(a){
+  const s = state[a.id] || {};
+  if(!s.v) return 'צריך לסמן "מאשר" או "רוצה לשנות"';
+  if(s.v==='fix' && !(s.note||'').trim()) return 'כתוב בתיבה מה לשנות';
+  return null;
+}
 function update(){
   const done = ADS.filter(a => state[a.id]?.v).length;
   const c=document.getElementById('cnt'); if(c) c.textContent = `${done}/${ADS.length}`;
   const btn = document.getElementById('sendbtn');
-  btn.disabled = done === 0;
-  document.getElementById('sendmsg').textContent = done === ADS.length
-    ? 'הכל מסומן. אפשר לשלוח 🙂'
-    : `סימנת ${done} מתוך ${ADS.length} מודעות`;
+  btn.disabled = false;
+  ADS.forEach(a => {
+    const v = state[a.id]?.v, el = document.getElementById('st-'+a.id);
+    if(!el) return;
+    el.className = 'st' + (v==='ok'?' ok':v==='fix'?' fix':'');
+    el.textContent = v==='ok' ? 'אושרה' : v==='fix' ? 'יש תיקונים' : 'ממתינה לסימון שלך';
+    const card = document.getElementById('ad-'+a.id);
+    if(card.classList.contains('missing') && problem(a)===null) card.classList.remove('missing');
+  });
+  const m = document.getElementById('sendmsg');
+  m.classList.remove('err');
+  m.textContent = done === ADS.length
+    ? 'הכל מסומן. אפשר לשלוח'
+    : `סימנת ${done} מתוך ${ADS.length} מודעות. צריך לסמן את כולן כדי לשלוח`;
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('.choice button');
   if(b){
     const id = b.dataset.id;
-    state[id] = {...(state[id]||{}), v:b.dataset.v}; save();
-    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
-    if(b.dataset.v==='fix') b.closest('.approve').querySelector('textarea').focus();
+    const off = state[id]?.v === b.dataset.v;
+    state[id] = {...(state[id]||{}), v: off ? null : b.dataset.v}; save();
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', !off && x===b));
+    if(!off && b.dataset.v==='fix') b.closest('.approve').querySelector('textarea').focus();
     update();
   }
 
@@ -572,10 +613,23 @@ document.addEventListener('input', e => {
   document.getElementById('sv-'+id).textContent = 'נשמר';
 });
 document.getElementById('sendbtn').addEventListener('click', () => {
-  const lines = ['היי רוני, עברתי על המודעות 👇',''];
+  const bad = ADS.filter(a => problem(a));
+  ADS.forEach(a => {
+    const pr = problem(a), card = document.getElementById('ad-'+a.id);
+    card.classList.toggle('missing', !!pr);
+    document.getElementById('nd-'+a.id).textContent = pr || '';
+  });
+  if(bad.length){
+    const m = document.getElementById('sendmsg');
+    m.classList.add('err');
+    m.textContent = bad.length===1 ? `חסר עוד סימון ב${bad[0].title}` : `חסרים עוד ${bad.length} סימונים. סימנתי לך באדום איפה`;
+    document.getElementById('ad-'+bad[0].id).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  const lines = ['היי רוני, עברתי על המודעות',''];
   ADS.forEach(a => {
     const s = state[a.id] || {};
-    const v = s.v==='ok' ? '✅ מאשר' : s.v==='fix' ? '✏️ רוצה לשנות' : '⏳ עוד לא עברתי';
+    const v = s.v==='ok' ? 'מאשר' : 'רוצה לשנות';
     lines.push(`*${a.title}*: ${v}`);
     if(s.note && s.note.trim()) lines.push(s.note.trim());
     lines.push('');
