@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>תוכנית הקמפיין | ניסים שוקרון</title>
+<style>
+@font-face{font-family:'Leon';src:url(fonts/Leon-Regular.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Leon';src:url(fonts/Leon-Heavy.woff2) format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:'Polin';src:url(fonts/Polin-Regular.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Polin';src:url(fonts/Polin-Extrabold.woff2) format('woff2');font-weight:600 900;font-display:swap}
+:root{
+  --ink:#011E28;--ink2:#0A2E3B;--ink3:#123F50;
+  --sky:#C5F4FE;--sky2:#A1D8ED;--paper:#F4FBFD;--white:#fff;
+  --muted:#4A6470;--line:rgba(1,30,40,.12);--ok:#127a52;--warn:#b26a00;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Polin',Arial,sans-serif;font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Leon','Polin',sans-serif;font-weight:800;line-height:1.2;margin:0}
+b,strong{font-weight:800}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+/* top bar + tabs */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;border-bottom:1px solid rgba(197,244,254,.15)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
+.logo{height:24px;width:auto}
+.tabs{display:flex;gap:6px}
+.tab{appearance:none;border:1px solid rgba(197,244,254,.35);background:transparent;color:var(--sky);font:600 15px 'Polin';padding:8px 16px;border-radius:999px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--sky);color:var(--ink);border-color:var(--sky)}
+.tab .n{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--sky);font-size:12px}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:56px 0 70px}
+.eyebrow{display:inline-block;font-size:14px;color:var(--sky);border:1px solid rgba(197,244,254,.35);padding:4px 14px;border-radius:999px}
+.hero h1{font-size:clamp(38px,6vw,64px);margin:18px 0 14px;line-height:.95}
+.hero h1 span{color:var(--sky2)}
+.hero p{max-width:640px;color:#d6eef5;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:28px;font-size:15px;color:var(--sky2)}
+
+/* summary cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-38px;position:relative}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 10px 30px -18px rgba(1,30,40,.35)}
+.card small{display:block;color:var(--muted);font-size:14px}
+.card b{display:block;font-family:'Leon';font-size:30px;line-height:1.15;margin:4px 0 2px}
+.card span{font-size:14px;color:var(--muted)}
+
+/* sections */
+section.s{padding:56px 0 8px}
+.s-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.num{font-family:'Leon';font-weight:800;font-size:20px;color:var(--ink);background:var(--sky);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.s h2{font-size:clamp(28px,4vw,38px)}
+.lead{font-size:20px;margin:0 0 18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:14px 0}
+.box h3{font-size:22px;margin-bottom:8px}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{position:relative;padding-inline-start:28px;margin:8px 0}
+ul.clean li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:12px;height:12px;border-radius:4px;background:var(--sky2)}
+ul.clean.no li::before{background:#e7c9c9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dark h3{color:var(--sky)}
+.quote{font-family:'Leon';font-size:24px;line-height:1.35;border-inline-start:4px solid var(--sky2);padding-inline-start:16px;margin:6px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sky);color:var(--ink);vertical-align:middle}
+.tag.warn{background:#ffe9c2;color:#6b3f00}
+.note{font-size:15px;color:var(--muted)}
+
+/* campaign tree */
+.tree{display:grid;gap:10px}
+.node{border-radius:16px;padding:14px 18px;border:1px solid var(--line);background:#fff}
+.node.l1{background:var(--ink);color:#fff}
+.node.l1 small,.node.l2 small{display:block;opacity:.8;font-size:14px}
+.node.l2{background:var(--sky);border-color:var(--sky2);margin-inline-start:28px}
+.ads3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-inline-start:56px}
+.ads3 .node b{display:block}
+.lv{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sky);color:var(--ink);font:800 14px 'Polin';float:right;margin-inline-end:10px}
+.node.l2 .lv{background:var(--ink);color:var(--sky)}
+.lv3{margin-inline-start:56px;display:flex;align-items:center;font-size:15px}.lv3 .lv{background:var(--ink);color:var(--sky)}
+@media (max-width:760px){.lv3{margin-inline-start:28px}}
+.ads3 .node{font-size:15px}
+
+/* timeline */
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl li{position:relative;padding:0 34px 22px 0}
+.tl li::before{content:"";position:absolute;right:7px;top:8px;bottom:-8px;width:2px;background:var(--sky2)}
+.tl li:last-child::before{display:none}
+.tl li::after{content:"";position:absolute;right:0;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--sky)}
+.tl b{display:block}
+.tl span{color:var(--muted);font-size:16px}
+
+/* form questions */
+.q{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border:0}
+.q i{font-style:normal;font-family:'Leon';font-weight:800;color:var(--ink3);min-width:26px}
+.q small{display:block;color:var(--muted);font-size:15px}
+
+/* ads page */
+.adblock{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;margin:22px 0 30px}
+.adhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:16px}
+.adhead h3{font-size:26px}
+.adgrid{display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
+.phone{background:#fff;border:1px solid #dfe7ea;border-radius:16px;overflow:hidden;font-family:Arial,'Polin',sans-serif;font-size:14px;color:#111;box-shadow:0 12px 34px -20px rgba(1,30,40,.5)}
+.ph-top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ph-av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sky);display:grid;place-items:center;font:700 13px 'Polin'}
+.ph-top b{display:block;font-size:14px}.ph-top small{color:#777;font-size:12px}
+.ph-text{padding:0 12px 10px;white-space:pre-line;line-height:1.5;max-height:7.6em;overflow:hidden;position:relative;cursor:pointer}
+.ph-text.open{max-height:none}
+.ph-text:not(.open)::after{content:"... עוד";position:absolute;left:12px;bottom:0;background:#fff;color:#777;padding-right:6px}
+.ph-media{background:var(--ink);aspect-ratio:9/16;display:grid;place-items:center;color:var(--sky2);text-align:center;padding:20px;position:relative}
+.ph-media.feed{aspect-ratio:4/5}
+.ph-media video,.ph-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph-media .ph-ph{font:600 16px/1.5 'Polin'}
+.ph-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f2f4f5}
+.ph-bar b{display:block;font-size:14px}.ph-bar small{color:#666;font-size:12px;display:block}
+.ph-btn{flex:none;background:#e4e6eb;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
+.copy dt{font-weight:800;font-size:15px;color:var(--ink3);margin-top:14px}
+.copy dt:first-child{margin-top:0}
+.copy dd{margin:4px 0 0;white-space:pre-line}
+.copy .cnt{font-weight:400;color:var(--muted);font-size:13px}
+.why{font-size:14px;color:var(--muted);background:var(--paper);border-radius:12px;padding:10px 14px;margin-top:14px}
+
+.approve{margin-top:22px;border-top:2px dashed var(--line);padding-top:18px}
+.approve h4{margin:0 0 10px;font:800 18px 'Polin'}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice button{appearance:none;font:700 16px 'Polin';padding:11px 20px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.choice button[aria-pressed=true].yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice button[aria-pressed=true].fix{background:var(--ink);border-color:var(--ink);color:#fff}
+.approve textarea{width:100%;min-height:96px;margin-top:12px;font:400 17px/1.5 'Polin';padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
+.approve textarea:focus,.choice button:focus-visible,.tab:focus-visible{outline:3px solid var(--sky2);outline-offset:2px}
+.saved{font-size:13px;color:var(--ok);margin-top:6px;min-height:18px}
+
+.send{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:26px 0 18px;z-index:10}
+.send .bar{background:var(--ink);color:#fff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.send .bar span{color:var(--sky2);font-size:15px}
+.send button{appearance:none;border:0;background:#25D366;color:#04210f;font:800 17px 'Polin';padding:12px 22px;border-radius:12px;cursor:pointer}
+.send button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* launch progress */
+.launch{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:-30px 0 10px;position:relative;box-shadow:0 10px 30px -18px rgba(1,30,40,.35)}
+.launch h3{font-size:20px;margin-bottom:14px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.track div{position:relative;text-align:center;font-size:14px;color:var(--muted);padding-top:34px}
+.track div::before{content:"";position:absolute;top:10px;right:0;left:0;height:6px;background:#dbe9ee;border-radius:3px}
+.track div::after{content:attr(data-n);position:absolute;top:0;right:50%;transform:translateX(50%);width:26px;height:26px;border-radius:50%;background:#dbe9ee;color:var(--muted);display:grid;place-items:center;font:800 13px 'Polin'}
+.track .done::before,.track .done::after{background:var(--ink);color:var(--sky)}
+.track .done::after{content:"✓"}
+.track .now{color:var(--ink);font-weight:800}
+.track .now::before{background:linear-gradient(to left,var(--ink) 50%,#dbe9ee 50%)}
+.track .now::after{background:#ffd36b;color:#3a2600}
+
+/* page progress */
+.topbar{height:58px}
+.where{display:flex;align-items:baseline;gap:10px;color:var(--sky2);font-size:15px}
+.where b{color:#fff;font-size:16px}
+.prog{list-style:none;margin:0;padding:0 0 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.prog li button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;font:600 13px 'Polin';color:rgba(197,244,254,.6);padding-top:9px;border-top:5px solid rgba(197,244,254,.2);border-radius:2px;text-align:right}
+.prog li.done button{border-color:var(--sky2);color:var(--sky2)}
+.prog li.cur button{border-color:var(--sky);color:#fff}
+.prog li button:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.prog .must{color:#ffd36b}
+.page{display:none}.page.on{display:block}
+.phead{background:var(--ink);color:#fff;padding:40px 0 44px}
+.phead h1{font-size:clamp(32px,5vw,50px);margin:12px 0 8px}
+.phead p{margin:0;color:#d6eef5}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:48px 0 30px;padding-top:22px;border-top:1px solid var(--line)}
+.pager button{appearance:none;font:800 18px 'Polin';padding:15px 26px;border-radius:14px;cursor:pointer;border:2px solid var(--ink)}
+.pager .nx{background:var(--ink);color:#fff;margin-inline-start:auto}
+.pager .nx small{display:block;font:400 13px 'Polin';color:var(--sky2)}
+.pager .pv{background:transparent;color:var(--ink)}
+@media (max-width:760px){.prog li button{font-size:0;padding-top:4px}.prog li.cur button{font-size:12px}.where span{display:none}}
+/* review mode (Roni only, ?review=1) */
+.rvbar{background:#ffd36b;color:#3a2600;text-align:center;font:700 15px 'Polin';padding:8px 12px}
+body.rv [data-rv]{cursor:pointer;border-radius:6px;transition:background .15s}
+body.rv [data-rv]:hover{background:rgba(255,211,107,.35)}
+body.rv [data-note]{background:#fff1a8!important;box-shadow:inset -4px 0 0 #e0a800;position:relative}
+body.rv [data-note]::after{content:attr(data-note);position:absolute;top:-10px;left:-10px;width:24px;height:24px;border-radius:50%;background:#e0a800;color:#fff;font:800 13px/24px 'Polin';text-align:center}
+.rvbox{margin:8px 0 14px;background:#fffbe6;border:2px solid #e0a800;border-radius:14px;padding:12px;color:var(--ink)}
+.rvbox small{display:block;color:var(--muted);margin-bottom:6px}
+.rvbox textarea{width:100%;min-height:80px;font:400 16px/1.5 'Polin';padding:10px;border-radius:10px;border:1px solid #e0c060}
+.rvbox .row{display:flex;gap:8px;margin-top:8px}
+.rvbox button,.rvpanel button{font:700 14px 'Polin';padding:8px 14px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+.rvbox button.ghost,.rvpanel button.ghost{background:#eee;color:var(--ink)}
+.rvpanel{position:fixed;left:16px;bottom:16px;z-index:50;width:min(360px,calc(100vw - 32px));max-height:55vh;overflow:auto;background:#fff;border:2px solid #e0a800;border-radius:16px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4);padding:14px;font-size:14px}
+.rvpanel h4{margin:0 0 6px;font:800 16px 'Polin'}
+.rvpanel ol{margin:8px 0;padding-inline-start:20px}
+.rvpanel li{margin:8px 0;cursor:pointer}.rvpanel li small{display:block;color:var(--muted)}
+.rvpanel.min ol,.rvpanel.min .hint{display:none}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}
+[hidden]{display:none!important}
+
+@media (max-width:760px){
+  body{font-size:17px}
+  .cards{grid-template-columns:1fr 1fr}
+  .two,.adgrid{grid-template-columns:1fr}
+  .ads3{grid-template-columns:1fr;margin-inline-start:28px}
+  .node.l2{margin-inline-start:14px}
+  .phone{max-width:340px;margin:0 auto}
+  .tab{padding:7px 11px;font-size:14px}
+  .logo{height:18px}
+}
+@media print{.top,.send,.approve{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <img class="logo" src="logo.svg" alt="רוני זקן">
+    <div class="where"><b id="pgnum">עמוד 1 מתוך 5</b><span id="pgname"></span></div>
+  </div>
+  <div class="wrap"><ol class="prog" id="prog" aria-label="עמודי המסמך"></ol></div>
+</header>
+
+<!-- ============ TAB 1: STRATEGY ============ -->
+<main id="app">
+<div class="page" data-title="סקירה ומטרה">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">ניסים שוקרון · Muhni Strategy</span>
+      <h1>תוכנית הקמפיין<br><span>מחזור משכנתא למשקיעים</span></h1>
+      <p>זהו מסמך האסטרטגיה הראשוני של הקמפיין שלנו. הוא כולל את הקהל, ההצעה, מבנה הקמפיין, תוכנית העבודה והמודעות. המסמך בנוי מ-5 עמודים קצרים. בעמוד האחרון נמצאות המודעות: צריך לאשר אותן או לכתוב תיקונים לפני שנתקדם לשלב הבא.</p>
+      <div class="meta"><span>גרסה 1 · 29.11.2026</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="cards">
+      <div class="card"><small>תקציב יומי</small><b>100 ש״ח</b><span>בערך 3,000 ש״ח בחודש</span></div>
+      <div class="card"><small>יעד חודש ראשון</small><b>25-35</b><span>לידים איכותיים</span></div>
+      <div class="card"><small>סוג קמפיין</small><b>טופס לידים</b><span>בתוך פייסבוק ואינסטגרם</span></div>
+      <div class="card"><small>מודעות בהתחלה</small><b>3</b><span>2 רילסים + מודעה מעוצבת</span></div>
+    </div>
+
+    <!-- 1 -->
+    <section class="s" id="goal">
+      <div class="s-head"><h2>המטרה ואיך נמדוד אותה</h2></div>
+      <p class="lead">המטרה: אנשים מתאימים שמשאירים פרטים לפגישה ראשונה איתך.</p>
+      <div class="two">
+        <div class="box">
+          <h3>ליד טוב הוא:</h3>
+          <ul class="clean">
+            <li>בעל דירה להשקעה עם משכנתא</li>
+            <li>משכנתא בת שנתיים ומעלה</li>
+            <li>עונה לטלפון ומוכן לקבוע פגישה</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>ליד לא מתאים:</h3>
+          <ul class="clean no">
+            <li>לקח משכנתא ממש עכשיו</li>
+            <li>אין לו משכנתא בכלל</li>
+            <li>מחפש רק את המחיר הכי זול</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box">
+        <h3>המספרים שנסתכל עליהם</h3>
+        <ul class="clean">
+          <li><b>כמה לידים נכנסו</b> ומה עלה כל ליד בממוצע.</li>
+          <li><b>כמה מהם היו מתאימים</b>. את זה רק אתה יכול לדעת, ולכן אבקש ממך לסמן סטטוס לכל ליד בטבלת גוגל שיטס.</li>
+          <li><b>כמה הגיעו לפגישה</b>. זה המספר שבאמת מעניין אותנו.</li>
+        </ul>
+      </div>
+      <div class="box dark">
+        <h3>החודש הראשון הוא חודש בדיקה</h3>
+        <p>הקמפיין נמצא במצב למידה, ומטא לומדת למי להראות את המודעות. בשבוע הראשון לא מצפים ללקוחות, ומשם רק צומחים. תסמוך על התהליך ותן לי להוביל 🙂</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="page" data-title="הקהל וההצעה">
+  <div class="phead"><div class="wrap"><span class="eyebrow">עמוד 2 מתוך 5</span><h1>הקהל וההצעה</h1><p>למי המודעות מדברות, ומה אנחנו מציעים להם.</p></div></div>
+  <div class="wrap">
+    <section class="s" id="audience">
+      <div class="s-head"><h2>למי אנחנו מדברים</h2></div>
+      <div class="box dark">
+        <h3>הלקוח הראשי: משקיע עם דירה להשקעה</h3>
+        <p>לפני כמה שנים קנה דירה להשקעה ולקח משכנתא בהחזר שהסתדר לו מול השכירות. עם השנים ההחזר עלה לאט לאט, והעסקה כבר פחות משתלמת. הוא יודע שמשהו לא בסדר, אבל דוחה את הבדיקה.</p>
+      </div>
+      <div class="two">
+        <div class="box">
+          <h3>מה הוא רוצה</h3>
+          <ul class="clean">
+            <li>שהדירה תחזור להשתלם</li>
+            <li>לא להתעסק במשכנתא כל כמה שנים מחדש</li>
+            <li>מישהו שיגיד לו את האמת אם שווה או לא</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>מה עוצר אותו</h3>
+          <ul class="clean">
+            <li>כבר בדק בבנק שלו</li>
+            <li>חושב שזה יעלה לו כסף לפני שהוא יודע אם שווה</li>
+            <li>עצלות ודחיינות, לא פחד</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box">
+        <h3>למה דווקא אתה</h3>
+        <p>בשוק כולם מציעים "בדיקה חינם" או מחיר. אף אחד לא מדבר ספציפית למשקיעים, ואף אחד לא מדבר על מה שקורה <b>אחרי</b> המחזור. זה המקום שלך:</p>
+        <p>מחזור משכנתא רגיל נגמר בחתימה, ובעוד כמה שנים הלקוח חוזר לאותה נקודה. <b>אצלנו זה לא נגמר שם:</b> בודקים בכל הבנקים, ואחרי המחזור ממשיכים לבדוק את המשכנתא כל שנה, חמש שנים קדימה.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="s" id="offer">
+      <div class="s-head"><h2>מה אנחנו מציעים</h2></div>
+      <div class="box dark">
+        <h3>פגישה ראשונה ללא עלות וללא התחייבות</h3>
+        <p>בפגישה בודקים אם בכלל שווה למחזר. יש פוטנציאל, מתקדמים. אין, אתה אומר לו את האמת. אין לו מה להפסיד.</p>
+      </div>
+      <div class="box">
+        <h3>מה מוזכר במודעות (מחבילת PRO)</h3>
+        <ul class="clean">
+          <li>בדיקה בכל הבנקים, לא רק בבנק שלו</li>
+          <li>ליווי יד ביד עד החתימה</li>
+          <li>בקרה אקטיבית חמש שנים: פעם בשנה עוברים על המשכנתא, ואם אפשר לשפר אתה מתקשר</li>
+          <li>בונוס: בדיקה פיננסית מקיפה עם דוח המלצות</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>מה לא מופיע במודעות, ובכוונה</h3>
+        <ul class="clean no">
+          <li>מחיר, הנחות או סכום חיסכון</li>
+          <li>הבטחה לריבית הכי זולה</li>
+          <li>הטבות של חבילת VIP</li>
+        </ul>
+        <p class="note" style="margin-top:10px">מחיר והבטחות מביאים אנשים שמחפשים זול. אנחנו רוצים אנשים שמחפשים מישהו שיעשה את זה נכון.</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="page" data-title="מבנה הקמפיין">
+  <div class="phead"><div class="wrap"><span class="eyebrow">עמוד 3 מתוך 5</span><h1>מבנה הקמפיין</h1><p>המבנה בפייסבוק ובאינסטגרם, וטופס הלידים.</p></div></div>
+  <div class="wrap">
+    <section class="s" id="structure">
+      <div class="s-head"><h2>איך הקמפיין בנוי</h2></div>
+      <div class="tree">
+        <div class="node l1"><i class="lv">1</i><small>קמפיין</small><b>לידים · טופס בתוך פייסבוק ואינסטגרם</b></div>
+        <div class="node l2"><i class="lv">2</i><small>קהל יעד · תקציב 100 ש״ח ליום</small><b>כל הארץ · קהל רחב, בלי תחומי עניין</b></div>
+        <div class="lv3"><i class="lv">3</i><b>המודעות</b></div>
+        <div class="ads3">
+          <div class="node"><b>מודעה 1</b>רילס ארוך (עד 2 דקות)</div>
+          <div class="node"><b>מודעה 2</b>רילס קצר (עד דקה)</div>
+          <div class="node"><b>מודעה 3</b>מודעה מעוצבת עם התמונה שלך</div>
+        </div>
+      </div>
+      <div class="box">
+        <h3>מה אנחנו בודקים</h3>
+        <p>שלוש מודעות רצות יחד באותו תקציב. מטא מעבירה יותר כסף למודעה שמביאה לידים בזול. אחרי כמה ימים נראה איזו מודעה מביאה <b>לידים טובים</b>, לא רק זולים, ונחזק אותה.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="s" id="form">
+      <div class="s-head"><h2>טופס הלידים</h2></div>
+      <p class="lead">מי שלוחץ על המודעה ממלא טופס קצר בלי לצאת מפייסבוק. השאלות מסננות מראש את מי שלא מתאים.</p>
+      <div class="box">
+        <div class="q"><i>1</i><div><b>שם מלא וטלפון</b><small>ממולא אוטומטית מהפרופיל</small></div></div>
+        <div class="q"><i>2</i><div><b>יש לך דירה להשקעה עם משכנתא?</b><small>כן / לא</small></div></div>
+        <div class="q"><i>3</i><div><b>לפני כמה זמן לקחת את המשכנתא?</b><small>פחות משנתיים / 2-5 שנים / יותר מ-5 שנים</small></div></div>
+        <div class="q"><i>4</i><div><b>מתי נוח שאחזור אליך?</b><small>בוקר / צהריים / ערב</small></div></div>
+        <p class="note" style="margin:12px 0 0">מי שעונה "לא" בשאלה 2 יוצא מהטופס לדף תודה נפרד ולא נספר כליד. ככה מגיעים פחות לידים, אבל הרבה יותר איכותיים. הלידים נשמרים בטבלת גוגל שיטס ונשלחים למייל שלך.</p>
+      </div>
+      <div class="box">
+        <h3>מסך התודה</h3>
+        <p>"תודה! קיבלתי את הפרטים ואחזור אליך בהקדם לתיאום הפגישה. ניסים"</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="page" data-title="אחרי שעולים לאוויר">
+  <div class="phead"><div class="wrap"><span class="eyebrow">עמוד 4 מתוך 5</span><h1>אחרי שעולים לאוויר</h1><p>מה אני עושה כל שבוע, ומה אני צריכה ממך.</p></div></div>
+  <div class="wrap">
+    <section class="s" id="after">
+      <div class="s-head"><h2>מה קורה אחרי שהקמפיין עולה</h2></div>
+      <div class="box">
+        <ol class="tl">
+          <li><b>היום: אתה מאשר את המודעות</b><span>מאשר את המודעות בעמוד הבא או מבקש תיקונים. אחרי שיש אישור סופי, מתקדמים.</span></li>
+          <li><b>יום העלייה</b><span>אני מקימה את הקמפיין בחשבון המודעות שלך ובודקת שליד ניסיון מגיע אליך.</span></li>
+          <li><b>3-7 הימים הראשונים</b><span>אני עוקבת אחרי הנתונים ונותנת לקמפיין זמן לעבוד.</span></li>
+          <li><b>אופטימיזציה אחת ליומיים-שלושה</b><span>אני בודקת מה עובד ומה לא, ומשפרת כל הזמן את הקהלים, המודעות, הקמפיין והפלטפורמות. אחרי כל שינוי נותנים לו כמה ימים לעבוד. המטרה: לידים איכותיים במחיר טוב.<br>על כל שינוי אני מעדכנת אותך בהודעה קצרה בוואטסאפ.</span></li>
+          <li><b>כל חמישי: דוח שבועי בוואטסאפ</b><span>כמה אנשים ראו, כמה לידים, כמה עלה כל ליד וכמה תקציב יצא.</span></li>
+          <li><b>בסוף החודש: דוח חודשי ופגישת זום</b><span>נסתכל יחד על המספרים ועל איכות הלידים, ונחליט על החודש הבא: מודעות חדשות, קהל נוסף (משפחות שההחזר עלה להן), או הגדלת תקציב.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="s" id="need">
+      <div class="s-head"><h2>מה אני צריכה ממך</h2></div>
+      <div class="two">
+        <div class="box">
+          <h3>עכשיו</h3>
+          <ul class="clean">
+            <li>לאשר את המודעות בעמוד הבא</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>כשהקמפיין רץ</h3>
+          <ul class="clean">
+            <li><b>לחזור ללידים מהר</b>, באותו יום ועדיף תוך שעה. ליד שמחכה מתקרר.</li>
+            <li>לסמן לכל ליד סטטוס בטבלת גוגל שיטס (ענה / לא ענה / נקבעה פגישה / לא מתאים). ככה אוכל למטב את הקמפיין.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============ TAB 2: ADS ============ -->
+<div class="page" data-title="מודעות לאישור">
+  <div class="hero" style="padding-bottom:46px">
+    <div class="wrap">
+      <span class="eyebrow">עמוד 5 מתוך 5 · אחרון</span>
+      <h1>3 מודעות<br><span>לפני שעולים לאוויר</span></h1>
+      <p>לכל מודעה: איך היא תיראה בפיד, הטקסט המלא, ומתחת תיבה לאישור או לתיקונים. לחיצה על הטקסט בתצוגה פותחת אותו במלואו. בסוף לוחצים "שליחה לרוני" והכל מגיע אליי בוואטסאפ.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="launch">
+      <h3>סטטוס הקמפיין</h3>
+      <div class="track">
+        <div class="done" data-n="1">אסטרטגיה</div>
+        <div class="now" data-n="2">אישור מודעות<br>(אתה כאן)</div>
+        <div data-n="3">סבב תיקונים</div>
+        <div data-n="4">הקמת הקמפיין</div>
+        <div data-n="5">באוויר 🚀</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" id="adlist"></div>
+  <div class="send"><div class="wrap"><div class="bar">
+    <span id="sendmsg">סמן אישור או תיקון לכל מודעה</span>
+    <button id="sendbtn" disabled>שליחה לרוני בוואטסאפ</button>
+  </div></div></div>
+</div>
+</main>
+
+<footer>רוני זקן · שיווק ממומן ודפי נחיתה</footer>
+
+<script>
+const RONI_WA = '972543999986';
+const PAGE = 'ניסים שוקרון - Muhni Strategy';
+const ADS = [
+  { id:'reel-long', title:'מודעה 1 · רילס ארוך', kind:'reel', media:'media/reel-long.mp4',
+    placeholder:'הרילס הארוך יעלה כאן אחרי העריכה',
+    primary:`יש לך דירה להשקעה ואתה משלם עליה משכנתא כבר שנתיים ומעלה?
+
+את הנכס בדקת, את השוכר בדקת. אבל את המשכנתא לא בדקת מאז שלקחת אותה.
+ובינתיים ההחזר עלה לאט לאט, והעסקה כבר פחות משתלמת.
+
+אני ניסים שוקרון, יועץ משכנתאות, ואני מלווה משקיעים בדיוק במצב הזה.
+
+מחזור משכנתא רגיל נגמר בחתימה, ובעוד כמה שנים אתה חוזר לאותה נקודה. אצלי זה לא נגמר שם: אני בודק לך בכל הבנקים, ואחרי המחזור ממשיך ללוות אותך חמש שנים. פעם בשנה אני עובר על המשכנתא שלך מחדש, ואם אפשר לשפר את התנאים, אני זה שמתקשר אליך.
+
+מתחילים בפגישה אחת, ללא עלות וללא התחייבות, ובודקים אם בכלל שווה לך למחזר.
+👇 תשאיר פרטים בטופס ואחזור אליך בהקדם`,
+    headline:'בודקים אם שווה לך למחזר. פגישה ראשונה ללא עלות',
+    desc:'למשקיעים עם דירה להשקעה ומשכנתא', button:'מידע נוסף', },
+  { id:'reel-short', title:'מודעה 2 · רילס קצר', kind:'reel', media:'media/reel-short.mp4',
+    placeholder:'הרילס הקצר יעלה כאן אחרי העריכה',
+    primary:`יש לכם דירה להשקעה? היא עדיין משתלמת, או שרוב השכירות כבר הולכת על המשכנתא?
+
+כשקניתם, ההחזר הסתדר. אבל עם השנים הוא עלה, והיום העסקה כבר פחות משתלמת.
+
+אני ניסים שוקרון, יועץ משכנתאות. אני בודק לכם בכל הבנקים, ואחרי המחזור ממשיך לבדוק את המשכנתא כל שנה, חמש שנים קדימה. אם אפשר לשפר את ההחזר, אני זה שמתקשר אליכם.
+
+פגישה ראשונה ללא עלות וללא התחייבות.
+👇 תשאירו פרטים בטופס ואחזור אליכם בהקדם`,
+    headline:'השכירות הולכת על המשכנתא? בודקים אם שווה למחזר',
+    desc:'פגישה ראשונה ללא עלות וללא התחייבות', button:'מידע נוסף', },
+  { id:'designed', title:'מודעה 3 · מודעה מעוצבת', kind:'feed', media:'media/designed-ad.jpg',
+    placeholder:'המודעה המעוצבת תעלה כאן',
+    primary:`לא כל משכנתא שווה מחזור. וזה בדיוק מה שבודקים בפגישה הראשונה.
+
+אם יש לך דירה להשקעה וההחזר עלה מאז שלקחת את המשכנתא, אני אעבור איתך על המשכנתא ואגיד לך בכנות: אם יש פוטנציאל, נתקדם. ואם אין, אגיד לך את זה.
+
+אם מתקדמים: אני בודק לך בכל הבנקים, מלווה אותך עד החתימה, וממשיך לעבור על המשכנתא שלך כל שנה, חמש שנים קדימה.
+
+הפגישה הראשונה ללא עלות וללא התחייבות.
+👇 תשאיר פרטים ואחזור אליך בהקדם`,
+    headline:'יש לך דירה להשקעה? בודקים אם שווה לך למחזר',
+    desc:'ניסים שוקרון, יועץ משכנתאות · פגישה ראשונה ללא עלות', button:'מידע נוסף', }
+];
+
+const KEY = 'nissim-approvals-v1';
+const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(){
+  document.getElementById('adlist').innerHTML = ADS.map(a => `
+  <article class="adblock" id="ad-${a.id}">
+    <div class="adhead"><h3>${a.title}</h3></div>
+    <div class="adgrid">
+      <div class="phone">
+        <div class="ph-top"><span class="ph-av">נ״ש</span><div><b>${PAGE}</b><small>ממומן</small></div></div>
+        <div class="ph-text" onclick="this.classList.toggle('open')">${esc(a.primary)}</div>
+        <div class="ph-media ${a.kind==='feed'?'feed':''}" data-src="${a.media}" data-kind="${a.kind}"><span class="ph-ph">${a.placeholder}</span></div>
+        <div class="ph-bar"><div><small>טופס מיידי</small><b>${esc(a.headline)}</b><small>${esc(a.desc)}</small></div><span class="ph-btn">${a.button}</span></div>
+      </div>
+      <div>
+        <dl class="copy">
+          <dt>טקסט ראשי</dt><dd>${esc(a.primary)}</dd>
+          <dt>כותרת <span class="cnt">(${a.headline.length} תווים)</span></dt><dd>${esc(a.headline)}</dd>
+          <dt>תיאור <span class="cnt">(${a.desc.length} תווים)</span></dt><dd>${esc(a.desc)}</dd>
+          <dt>כפתור</dt><dd>${a.button}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="approve">
+      <h4>מה דעתך?</h4>
+      <div class="choice">
+        <button class="yes" data-id="${a.id}" data-v="ok" aria-pressed="${state[a.id]?.v==='ok'}">✓ מאשר</button>
+        <button class="fix" data-id="${a.id}" data-v="fix" aria-pressed="${state[a.id]?.v==='fix'}">רוצה לשנות</button>
+      </div>
+      <textarea data-id="${a.id}" placeholder="מה לשנות? אפשר גם לכתוב הערה על מודעה שאישרת">${esc(state[a.id]?.note||'')}</textarea>
+      <div class="saved" id="sv-${a.id}"></div>
+    </div>
+  </article>`).join('');
+
+  // load media only if file exists
+  document.querySelectorAll('.ph-media').forEach(el => {
+    const src = el.dataset.src;
+    fetch(src, {method:'HEAD'}).then(r => {
+      if(!r.ok) return;
+      el.innerHTML = el.dataset.kind==='reel'
+        ? `<video src="${src}" controls playsinline preload="metadata"></video>`
+        : `<img src="${src}" alt="המודעה המעוצבת">`;
+    }).catch(()=>{});
+  });
+  update();
+}
+
+function update(){
+  const done = ADS.filter(a => state[a.id]?.v).length;
+  const c=document.getElementById('cnt'); if(c) c.textContent = `${done}/${ADS.length}`;
+  const btn = document.getElementById('sendbtn');
+  btn.disabled = done === 0;
+  document.getElementById('sendmsg').textContent = done === ADS.length
+    ? 'הכל מסומן. אפשר לשלוח 🙂'
+    : `סימנת ${done} מתוך ${ADS.length} מודעות`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.choice button');
+  if(b){
+    const id = b.dataset.id;
+    state[id] = {...(state[id]||{}), v:b.dataset.v}; save();
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    if(b.dataset.v==='fix') b.closest('.approve').querySelector('textarea').focus();
+    update();
+  }
+
+});
+document.addEventListener('input', e => {
+  const ta = e.target.closest('textarea[data-id]');
+  if(!ta) return;
+  const id = ta.dataset.id;
+  state[id] = {...(state[id]||{}), note:ta.value}; save();
+  document.getElementById('sv-'+id).textContent = 'נשמר';
+});
+document.getElementById('sendbtn').addEventListener('click', () => {
+  const lines = ['היי רוני, עברתי על המודעות 👇',''];
+  ADS.forEach(a => {
+    const s = state[a.id] || {};
+    const v = s.v==='ok' ? '✅ מאשר' : s.v==='fix' ? '✏️ רוצה לשנות' : '⏳ עוד לא עברתי';
+    lines.push(`*${a.title}*: ${v}`);
+    if(s.note && s.note.trim()) lines.push(s.note.trim());
+    lines.push('');
+  });
+  window.open(`https://wa.me/${RONI_WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+});
+render();
+
+/* ---- pages ---- */
+const PAGES=[...document.querySelectorAll('.page')];
+const prog=document.getElementById('prog');
+prog.innerHTML=PAGES.map((p,i)=>`<li><button data-pg="${i}">${i+1}. ${p.dataset.title}${i===PAGES.length-1?' <span class="must">· חובה</span> <span id="cnt"></span>':''}</button></li>`).join('');
+PAGES.forEach((p,i)=>{
+  const nav=document.createElement('div'); nav.className='pager';
+  const prev=i>0?`<button class="pv" data-pg="${i-1}">→ הקודם</button>`:'';
+  const next=i<PAGES.length-1?`<button class="nx" data-pg="${i+1}">הבא ←<small>${PAGES[i+1].dataset.title}${i+1===PAGES.length-1?' (חובה)':''}</small></button>`:'';
+  nav.innerHTML=prev+next;
+  const host=p.querySelector(':scope > .wrap:last-of-type')||p; 
+  if(i===PAGES.length-1) p.insertBefore(Object.assign(document.createElement('div'),{className:'wrap'}),p.querySelector('.send')).appendChild(nav);
+  else host.appendChild(nav);
+});
+let cur=0;
+function go(n,push=true){
+  n=Math.max(0,Math.min(PAGES.length-1,+n)); cur=n;
+  PAGES.forEach((p,i)=>p.classList.toggle('on',i===n));
+  prog.querySelectorAll('li').forEach((li,i)=>{li.className=i<n?'done':i===n?'cur':''; li.querySelector('button').setAttribute('aria-current',i===n?'step':'false');});
+  document.getElementById('pgnum').textContent=`עמוד ${n+1} מתוך ${PAGES.length}`;
+  document.getElementById('pgname').textContent=PAGES[n].dataset.title;
+  if(push) history.pushState({n},'',location.search+'#p'+(n+1));
+  scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]'); if(b&&!b.closest('.rvbox')) go(b.dataset.pg);});
+addEventListener('popstate',()=>go((+(location.hash.match(/p(\d)/)||[0,1])[1])-1,false));
+go((+(location.hash.match(/p(\d)/)||[0,1])[1])-1,false);
+update();
+
+/* ---- review mode: ?review=1 (Roni only) ---- */
+if(new URLSearchParams(location.search).has('review')){
+  const RK='nissim-review-v3'; const notes=JSON.parse(localStorage.getItem(RK)||'{}');
+  const saveN=()=>localStorage.setItem(RK,JSON.stringify(notes));
+  document.body.classList.add('rv');
+  const bar=document.createElement('div'); bar.className='rvbar'; bar.textContent='✏️ מצב תיקונים · מעבירים את העכבר על כל אלמנט ולוחצים כדי להעיר. הלקוח לא רואה את זה.';
+  document.querySelector('.top').prepend(bar);
+  const SKIP='.rvbox,.rvpanel,.rvbar,.prog,.pager';
+  const INLINE=/^(B|STRONG|I|EM|SPAN|SMALL|BR|U|A)$/;
+  const pick=t=>{let el=t; while(el&&el!==document.body&&INLINE.test(el.tagName)&&el.parentElement&&!el.parentElement.matches('.page,main')) el=el.parentElement; return el;};
+  const pathOf=el=>{const parts=[];while(el&&el!==document.body){const i=[...el.parentElement.children].indexOf(el)+1;parts.unshift(`${el.tagName.toLowerCase()}:nth-child(${i})`);el=el.parentElement;}return 'body>'+parts.join('>');};
+  const short=t=>(t||'').replace(/\s+/g,' ').trim().slice(0,80);
+  const label=el=>short(el.innerText)||(el.tagName==='IMG'?'תמונה':el.tagName==='VIDEO'?'סרטון':el.className?('אלמנט '+String(el.className).split(' ')[0]):el.tagName.toLowerCase());
+  const keys=()=>Object.keys(notes).sort((x,y)=>notes[x].t-notes[y].t);
+  const paint=()=>{document.querySelectorAll('[data-note]').forEach(e=>delete e.dataset.note); keys().forEach((k,n)=>{const el=document.querySelector(k); if(el) el.dataset.note=n+1;});};
+  // hover outline on exactly one element
+  const hov=document.createElement('div'); hov.style.cssText='position:absolute;pointer-events:none;z-index:40;border:2px solid #e0a800;background:rgba(255,211,107,.18);border-radius:6px;display:none';
+  document.body.appendChild(hov);
+  document.addEventListener('mouseover',e=>{const el=pick(e.target); if(!el||el.closest(SKIP)||el===document.body||el.matches('main,.page')){hov.style.display='none';return;} const r=el.getBoundingClientRect(); Object.assign(hov.style,{display:'block',left:(r.left+scrollX-3)+'px',top:(r.top+scrollY-3)+'px',width:(r.width+6)+'px',height:(r.height+6)+'px'});});
+  const panel=document.createElement('div'); panel.className='rvpanel'; document.body.appendChild(panel);
+  const draw=()=>{const o=keys();
+    panel.innerHTML=`<h4>✏️ תיקונים (${o.length}) <button class="ghost" id="rvmin" style="float:left;padding:2px 10px">${panel.classList.contains('min')?'פתיחה':'מזעור'}</button></h4>
+    <div class="hint" style="color:#4A6470">לחיצה על תיקון ברשימה מקפיצה אליו.</div>
+    <ol>${o.map(k=>`<li data-k="${encodeURIComponent(k)}"><small>עמוד ${notes[k].page} · "${notes[k].orig.replace(/</g,'&lt;')}"</small>${notes[k].note.replace(/</g,'&lt;')}</li>`).join('')}</ol>
+    <button id="rvcopy" ${o.length?'':'disabled'}>העתקת כל התיקונים</button> <button class="ghost" id="rvclear">ניקוי הכל</button>`;
+    panel.querySelector('#rvmin').onclick=()=>{panel.classList.toggle('min');draw();};
+    panel.querySelector('#rvcopy').onclick=()=>{const txt='תיקונים למסמך האסטרטגיה ('+document.title+'):\n\n'+o.map((k,n)=>`${n+1}. עמוד ${notes[k].page} · על: "${notes[k].orig}"\n   תיקון: ${notes[k].note}`).join('\n\n'); navigator.clipboard.writeText(txt); panel.querySelector('#rvcopy').textContent='הועתק ✓ להדביק לקלוד';};
+    panel.querySelector('#rvclear').onclick=()=>{ if(!o.length)return; o.forEach(k=>delete notes[k]); saveN(); paint(); draw(); };
+    panel.querySelectorAll('li[data-k]').forEach(li=>li.onclick=()=>{const k=decodeURIComponent(li.dataset.k); const pg=notes[k].page-1; go(pg); setTimeout(()=>{const el=document.querySelector(k); if(el){el.scrollIntoView({block:'center'}); openBox(el);}},60);});
+  };
+  let box=null;
+  function openBox(el){
+    if(box) box.remove();
+    const k=pathOf(el); const pg=PAGES.indexOf(el.closest('.page'))+1||cur+1;
+    box=document.createElement('div'); box.className='rvbox';
+    box.innerHTML=`<small>הערה על: "${label(el).replace(/</g,'&lt;')}"</small><textarea placeholder="מה לשנות? (Cmd+Enter לשמירה)">${(notes[k]?.note||'').replace(/</g,'&lt;')}</textarea><div class="row"><button data-a="s">שמירה</button>${notes[k]?'<button class="ghost" data-a="d">מחיקת ההערה</button>':''}<button class="ghost" data-a="c">ביטול</button></div>`;
+    const anchor=el.matches('li,td,tr,dt,dd,img,video,button,textarea,input,i,b')?(el.closest('ul,ol,dl,table,.choice,.ph-media,.phone,div')||el):el;
+    if(anchor.matches('.page,main')) anchor.prepend(box); else anchor.after(box);
+    box.style.position='relative'; box.style.zIndex=45;
+    const ta=box.querySelector('textarea'); ta.focus();
+    const close=()=>{box.remove();box=null;};
+    const saveIt=()=>{const v=ta.value.trim(); if(v) notes[k]={orig:label(el),note:v,page:pg,t:notes[k]?.t||Date.now()}; else delete notes[k]; saveN(); paint(); draw(); close();};
+    box.addEventListener('click',ev=>{const a=ev.target.dataset.a; if(a==='s')saveIt(); if(a==='d'){delete notes[k];saveN();paint();draw();close();} if(a==='c')close(); ev.stopPropagation();});
+    ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey))saveIt(); if(ev.key==='Escape')close();};
+  }
+  const block=e=>{ if(e.target.closest(SKIP)) return; e.preventDefault(); e.stopPropagation(); };
+  ['mousedown','pointerdown','focusin'].forEach(t=>document.addEventListener(t,e=>{ if(!e.target.closest(SKIP)&&e.target.matches('textarea,input,button')) {e.preventDefault(); e.target.blur&&e.target.blur();} },true));
+  document.addEventListener('click',e=>{
+    if(e.target.closest(SKIP)) return;
+    block(e);
+    const el=pick(e.target); if(!el||el===document.body||el.matches('main')) return;
+    openBox(el);
+  },true);
+  paint(); draw();
+}
+</script>
+</body>
+</html>
