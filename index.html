@@ -150,6 +150,12 @@ ul.clean.no li::before{background:#e7c9c9}
 .adblock.missing .approve{outline:3px solid #d93a2b;outline-offset:8px;border-radius:12px}
 .adblock .need{display:none;color:#d93a2b;font-weight:700;margin-top:8px}
 .adblock.missing .need{display:block}
+.sent{background:#DDF3E8;border:2px solid var(--ok);border-radius:18px;padding:18px 20px;margin:0 0 26px}
+.sent h3{margin:0 0 4px;font:800 20px 'Polin';color:var(--ok)}
+.sent p{margin:0 0 10px;color:var(--muted)}
+.sent ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.sent li{background:#fff;border-radius:12px;padding:10px 14px}
+.sent li small{display:block;color:var(--muted);white-space:pre-wrap;margin-top:4px}
 
 
 /* launch progress */
@@ -462,6 +468,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}
       <li>ללחוץ על הכפתור הירוק "שליחה לרוני"</li>
     </ol>
   </div></div>
+  <div class="wrap" id="sentbox"></div>
   <div class="wrap" id="adlist"></div>
   <div class="send"><div class="wrap"><div class="bar">
     <span id="sendmsg">סמן אישור או תיקון לכל מודעה</span>
@@ -573,6 +580,14 @@ function problem(a){
   if(s.v==='fix' && !(s.note||'').trim()) return 'כתוב בתיבה מה לשנות';
   return null;
 }
+function showSent(){
+  const box = document.getElementById('sentbox'), x = state._sent;
+  if(!box) return;
+  if(!x){ box.innerHTML=''; return; }
+  box.innerHTML = `<div class="sent"><h3>נשלח לרוני ✓</h3>
+    <p>שלחת ב-${x.at}. זה מה ששלחת (נשמר כאן גם אם תסגור את העמוד). אפשר לשנות ולשלוח שוב.</p>
+    <ul>${x.items.map(i=>`<li><b>${esc(i.t)}: ${i.v}</b>${i.n?`<small>${esc(i.n)}</small>`:''}</li>`).join('')}</ul></div>`;
+}
 function update(){
   const done = ADS.filter(a => state[a.id]?.v).length;
   const c=document.getElementById('cnt'); if(c) c.textContent = `${done}/${ADS.length}`;
@@ -634,9 +649,13 @@ document.getElementById('sendbtn').addEventListener('click', () => {
     if(s.note && s.note.trim()) lines.push(s.note.trim());
     lines.push('');
   });
+  const d = new Date();
+  state._sent = {at: d.toLocaleDateString('he-IL')+' בשעה '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),
+    items: ADS.map(a => ({t:a.title, v: state[a.id].v==='ok'?'מאשר':'רוצה לשנות', n:(state[a.id].note||'').trim()}))};
+  save(); showSent();
   window.open(`https://wa.me/${RONI_WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 });
-render();
+render(); showSent();
 
 /* ---- pages ---- */
 const PAGES=[...document.querySelectorAll('.page')];
